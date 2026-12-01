@@ -1,12 +1,15 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Product } from './product';
 import { Keranjang } from './keranjang';
+import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Injectable({
     providedIn: 'root'
 })
 export class TransactionService {
     history: any[] = [];
+    private readonly http = inject(HttpClient);
 
     constructor(
         private productService: Product,
@@ -101,5 +104,52 @@ export class TransactionService {
             nama: this.productService.products[indexTerlaris].name,
             jumlah: qtyTerbanyak
         };
+    }
+
+    transactionList(): Observable<any> {
+        return this.http.get("https://ubaya.fun/hybrid/160424020/uas/transactions.php");
+    }
+
+    transactionDetail(id: number): Observable<any> {
+        id++;
+        return this.http.get("https://ubaya.fun/hybrid/160424020/uas/transaction_details.php?id=" + id)
+    }
+
+    addTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any) {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('kodeTransaksi', kodeTransaksi);
+        body.set('totalPrice', totalPrice.toString());
+        body.set('atasNama', atasNama);
+
+        const urlEncodedData = body.toString();
+        return this.http.post('https://ubaya.fun/hybrid/160424020/uas/tambah_transaction.php',
+            urlEncodedData, { headers });
+    }
+
+    addTransaksiDetail(item: any, idTransaksi: number) {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const bodyItem = new URLSearchParams();
+
+        //$id_transaksi, $id_produk, $jumlah, $harga_satuan, $subtotal
+        bodyItem.set('id_produk', item.idProduk.toString());
+        bodyItem.set('jumlah', item.jumlah.toString());
+        bodyItem.set('id_transaksi', idTransaksi.toString());
+        const urlEncodedDataItem = bodyItem.toString();
+        return this.http.post('https://ubaya.fun/hybrid/160424020/uas/tambah_transactionDetail.php',
+            urlEncodedDataItem, { headers });
+    }
+
+    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any) {
+        let idTransaksi: number = -1;
+        this.addTransaksi(kodeTransaksi, totalPrice, atasNama, items).subscribe(
+            (response: any) => {
+                if (response.result == 'success') {
+                    idTransaksi = response['id'];
+                    for (let item of items) {
+                        this.addTransaksiDetail(item, idTransaksi).subscribe();
+                    }
+                }
+            });            
     }
 }

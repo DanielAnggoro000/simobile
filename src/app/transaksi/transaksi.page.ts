@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { TransactionService } from '../transaksi';
 
 @Component({
@@ -10,10 +10,15 @@ import { TransactionService } from '../transaksi';
 export class TransaksiPage implements OnInit {
   history: any[] = [];
 
-  constructor(private transaksiservice: TransactionService) { }
+  constructor(private transaksiservice: TransactionService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
-    this.history = this.transaksiservice.history;
+    this.transaksiservice.transactionList().subscribe(
+      (data) => {
+        this.history = data;
+        this.cdr.markForCheck();
+      }
+    )
   }
 
   formatTanggal(d: Date): string {

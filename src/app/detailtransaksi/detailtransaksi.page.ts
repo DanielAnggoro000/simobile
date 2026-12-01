@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TransactionService } from '../transaksi';
 import { Product } from '../product';
@@ -12,16 +12,22 @@ import { Product } from '../product';
 export class DetailtransaksiPage implements OnInit {
   index = 0
   transaksi: any
-  products: any[] = []
+  // items: any[] = []
 
-  constructor(private route: ActivatedRoute, private transaksiservice: TransactionService,private productservice: Product) { }
+  constructor(private route: ActivatedRoute, private transaksiservice: TransactionService, private productservice: Product,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
-    this.products = this.productservice.products
+    // this.products = this.productservice.products
     this.route.params.subscribe(params => {
       this.index = params['index'];
-      this.transaksi = this.transaksiservice.getDetailTransaksi(this.index);
+      // this.transaksi = this.transaksiservice.getDetailTransaksi(this.index);
     });
+    this.transaksiservice.transactionDetail(this.index).subscribe(
+      (data) => {
+        this.transaksi = data[0];
+        this.cdr.markForCheck();
+      });
   }
 
   formatTanggal(d: Date): string {
