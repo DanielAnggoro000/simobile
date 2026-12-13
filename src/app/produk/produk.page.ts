@@ -1,9 +1,11 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { Product } from '../product';
 import { Keranjang } from '../keranjang';
 import { AnimationController } from '@ionic/angular';
 import { TransactionService } from '../transaksi';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DexieService } from '../dexie';
+import { interval, Subscription, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-produk',
@@ -18,32 +20,93 @@ export class ProdukPage implements OnInit {
   keyword: string = '';
   tab: string = 'produk';
 
+  isOffline = false;
+  isLoading = false;
+  errorMessage = '';
+  timerSubscription: Subscription | undefined;
+
   constructor(private productservice: Product, private keranjangservice: Keranjang,
     private transaksiservice: TransactionService, private animationCtrl: AnimationController,
-    private router: Router, private cdr: ChangeDetectorRef) {
-
+    private router: Router, private cdr: ChangeDetectorRef, private dex: DexieService) {
   }
 
   ngOnInit() {
-    // this.products = this.productservice.products;
-    // this.cari();
-    this.productservice.productList().subscribe(
-      (data) => {
-        this.products = data;
-        this.hasil = data;
-        this.cari();
-        this.cdr.markForCheck();
-      }
-    )
-  }
-
-  refresh() {
-    this.products = this.productservice.products;
-    this.cari();
   }
 
   ionViewWillEnter() {
-    this.cari();
+    this.loadProducts();
+    this.startTimer();
+  }
+
+  refresh() {
+    this.loadProducts();
+  }
+
+  startTimer() {
+    if (this.timerSubscription) {
+      return;
+    }
+    this.timerSubscription = interval(10000).subscribe(() => {
+      this.loadProducts();
+    });
+  }
+
+  stopTimer() {
+    this.timerSubscription?.unsubscribe();
+    this.timerSubscription = undefined;
+  }
+
+  loadProducts() {
+    if (this.isLoading) {
+      return;
+    }
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.productservice.productList()
+      .pipe(timeout(10000))
+      .subscribe({
+        next: async (data) => {
+          if (!Array.isArray(data)) {
+            await this.loadOfflineProducts();
+            return;
+          }
+
+          this.products = data.map(product => ({ ...product, id: Number(product.id) }));
+          this.isOffline = false;
+          try {
+            await this.dex.saveProducts(this.products);
+          } catch (error) {
+            console.error(error);
+            this.errorMessage = 'Gagal menyimpan cache produk.';
+          }
+          this.cari();
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: async (error) => {
+          console.error(error);
+          await this.loadOfflineProducts();
+        }
+      });
+  }
+
+  async loadOfflineProducts() {
+    this.isOffline = true;
+    try {
+      this.products = await this.dex.getAllItems();
+      if (this.products.length == 0) {
+        this.errorMessage = 'Belum ada data produk offline.';
+      } else {
+        this.errorMessage = 'Menampilkan data produk terakhir.';
+      }
+      this.cari();
+    } catch (error) {
+      console.error('Error fetching items:', error);
+      this.errorMessage = 'Gagal mengambil data IndexedDB.';
+    } finally {
+      this.isLoading = false;
+      this.cdr.markForCheck();
+    }
   }
 
   cari() {
