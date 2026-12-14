@@ -15,16 +15,16 @@
   </ion-header>
 
   <ion-list>
-    <ion-item>
+    <!-- <ion-item>
       <ion-button size="small" (click)="refresh()">
         Refresh
       </ion-button>
-    </ion-item>
+    </ion-item> -->
     <ion-item *ngFor="let item of getIsi()">
       <ion-label>
-        <h2>{{products[item.indexProduk].name}}</h2>
-        <p>Rp {{products[item.indexProduk].sellPrice}} x {{item.jumlah}}
-          = Rp {{products[item.indexProduk].sellPrice * item.jumlah}}</p>
+        <h2>{{item.nama}}</h2>
+        <p>Rp {{item.sellPrice}} x {{item.jumlah}}
+          = Rp {{item.sellPrice * item.jumlah}}</p>
       </ion-label>
     </ion-item>
   </ion-list>
@@ -34,11 +34,19 @@
   </ion-item>
 
   <ion-item>
+    <ion-input type="text" label="Atas Nama" labelPlacement="stacked" [(ngModel)]="atasNama"></ion-input>
+  </ion-item>
+
+  <ion-item>
     <ion-button [disabled]="getIsi().length == 0" (click)="konfirmasi()">
       Konfirmasi Transaksi
     </ion-button>
     <ion-button color="danger" [disabled]="getIsi().length == 0" (click)="kosongkan()">
       Kosongkan
     </ion-button>
+  </ion-item>
+
+  <ion-item *ngIf="isLoading">
+    Sedang menghubungi Web API, mohon ditunggu.
   </ion-item>
 </ion-content>

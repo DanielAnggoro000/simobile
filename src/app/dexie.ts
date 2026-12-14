@@ -60,8 +60,6 @@ export interface MyItem {
   sellPrice: number;
   stock: number;
   imgUrl: string;
-  diskon?: number;
-  index?: number;
 }
 
 export { Dexie };

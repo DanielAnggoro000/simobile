@@ -9,10 +9,15 @@
     </ion-toolbar>
   </ion-header>
 
-  <ion-item>
+  <!-- <ion-item>
     <ion-button size="small" (click)="refresh()">
       Refresh
     </ion-button>
+  </ion-item> -->
+
+  <ion-item *ngIf="isLoading">
+    <ion-spinner slot="start"></ion-spinner>
+    <ion-label>Memuat ringkasan data...</ion-label>
   </ion-item>
 
   <ion-card color="primary" class="kartu-dashboard">
@@ -25,7 +30,7 @@
   <ion-card color="success" class="kartu-dashboard">
     <ion-card-header>
       <ion-card-subtitle>Total Transaksi Hari Ini</ion-card-subtitle>
-      <ion-card-title>Rp {{ totalTransaksiHariIni | number:'1.0-0' }}</ion-card-title>
+      <ion-card-title>Rp {{ totalTransaksiHariIni }}</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       {{ jumlahTransaksiHariIni }} transaksi

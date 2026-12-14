@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Keranjang } from '../keranjang';
 import { Product } from '../product';
@@ -13,16 +13,25 @@ import { TransactionService } from '../transaksi';
 export class KeranjangPage implements OnInit {
   products: any[] = [];
   isikeranjang: any[] = [];
-  constructor(private keranjangservice: Keranjang, private productservice: Product, private transaksiservice: TransactionService, private router: Router) { }
+  atasNama: string = '';
+  isLoading = false;
+  constructor(private keranjangservice: Keranjang, private productservice: Product,
+    private transaksiservice: TransactionService, private router: Router, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
-    this.products = this.productservice.products;
+    this.isikeranjang = this.keranjangservice.isikeranjang;
+    this.cdr.detectChanges();
   }
 
-  refresh() {
-    this.products = this.productservice.products;
-    this.isikeranjang = this.keranjangservice.isikeranjang
+  ionViewWillEnter() {
+    this.isikeranjang = this.keranjangservice.isikeranjang;
+    this.cdr.detectChanges();
   }
+
+  // refresh() {
+  //   // this.products = this.productservice.products;
+  //   this.isikeranjang = this.keranjangservice.isikeranjang
+  // }
 
   getIsi() {
     return this.isikeranjang;
@@ -36,8 +45,17 @@ export class KeranjangPage implements OnInit {
     this.keranjangservice.cancelCart();
   }
 
-  konfirmasi() {
-    this.transaksiservice.konfirmasiTransaksi();
+  async konfirmasi() {
+    // this.transaksiservice.konfirmasiTransaksi();
+    //  id: 'PX-' + Date.now(),
+    //         tanggal: new Date(),
+    //         totalPrice: totalBayar,
+    //         items: sakinanKeranjang
+    this.isLoading = true;
+    let kodeTransaksi: string = 'PX-' + Date.now();
+    await this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.isikeranjang);
+    this.atasNama = '';
+    this.isLoading = false;
     this.router.navigate(['/transaksi']);
   }
 

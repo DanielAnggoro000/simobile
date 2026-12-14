@@ -36,6 +36,8 @@ export class ProdukPage implements OnInit {
   ionViewWillEnter() {
     this.loadProducts();
     this.startTimer();
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   refresh() {
@@ -135,8 +137,8 @@ export class ProdukPage implements OnInit {
     return result;
   }
 
-  tambahKeranjang(index: number) {
-    this.keranjangservice.tambahKeKeranjang(index, 1);
+  tambahKeranjang(index: number, stock: number, sellPrice: number, nama: string) {
+    this.keranjangservice.tambahKeKeranjang(index, 1, stock, sellPrice, nama);
     //this.refresh();
   }
 

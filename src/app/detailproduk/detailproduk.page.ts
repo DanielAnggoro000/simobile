@@ -22,7 +22,7 @@ export class DetailprodukPage implements OnInit {
 
   loadProduct() {
     this.route.params.subscribe(params => {
-      // this.index = params['index'];
+      this.index = params['index'];
       this.productservice.productDetail(params['index']).subscribe(
         (data) => {
           this.product = data
@@ -33,7 +33,7 @@ export class DetailprodukPage implements OnInit {
   }
 
   tambahKeranjang() {
-    this.keranjangservice.tambahKeKeranjang(this.index, 1);
+    this.keranjangservice.tambahKeKeranjang(this.index, 1, this.product.stock, this.product.sellPrice, this.product.name);
   }
 
   jumlahDiKeranjang(): number {

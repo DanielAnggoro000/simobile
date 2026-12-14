@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Product } from './product';
+import { DexieService } from './dexie';
 
 @Injectable({
     providedIn: 'root'
@@ -10,32 +11,37 @@ export class Keranjang {
     constructor(private productservice: Product) { }
     isikeranjang: any[] = [];
 
-    tambahKeKeranjang(indexProduk: number, jumlah: number = 1) {
+    tambahKeKeranjang(idProduk: number, jumlah: number = 1, stock: number, sellPrice: number, nama: string) {
         let ketemu = false;
         for (let i = 0; i < this.isikeranjang.length; i++) {
-            if (this.isikeranjang[i].indexProduk == indexProduk) {
+            if (this.isikeranjang[i].idProduk == idProduk) {
                 this.isikeranjang[i].jumlah += jumlah;
+                if (this.isikeranjang[i].jumlah > stock) {
+                    alert('Jumlah barang di keranjang tidak bisa melebihi stock.');
+                    this.isikeranjang[i].jumlah -= jumlah;
+                }
                 ketemu = true;
-                this.productservice.products[indexProduk].stock--;
                 break;
             }
         }
         // cek hasil ketemu kalok misal ga nemu ya berarti blom pernah ada jadi dipush
         if (ketemu === false) {
-            this.isikeranjang.push({ indexProduk: indexProduk, jumlah: jumlah });
-            this.productservice.products[indexProduk].stock--;
+            if (stock > 0)
+                this.isikeranjang.push({ idProduk: idProduk, jumlah: jumlah, sellPrice: sellPrice, nama: nama });
+            else
+                alert('Stock barang kosong.');
         }
     }
+
     // ngitung total transaksi
     getTotalPrice() {
         let total = 0;
         for (let i = 0; i < this.isikeranjang.length; i++) {
-            let item = this.isikeranjang[i];
-            let produk = this.productservice.products[item.indexProduk];
-            total += produk.sellPrice * item.jumlah;
+            total += this.isikeranjang[i].jumlah * this.isikeranjang[i].sellPrice;
         }
         return total;
     }
+
     // reset cartnya supaya kosong
     clearCart() {
         this.isikeranjang = [];
@@ -46,10 +52,6 @@ export class Keranjang {
     }
 
     cancelCart() {
-        for (let i = 0; i < this.isikeranjang.length; i++) {
-            let item = this.isikeranjang[i];
-            this.productservice.products[item.indexProduk].stock += item.jumlah;
-        }
         this.clearCart();
     }
 
@@ -57,7 +59,7 @@ export class Keranjang {
         let index: number = 0;
         let foundAt: number = -1
         for (let item in this.isikeranjang) {
-            if (this.isikeranjang[item].indexProduk == indexToFind) {
+            if (this.isikeranjang[item].idProduk == indexToFind) {
                 foundAt = index;
                 break;
             }

@@ -9,34 +9,53 @@ import { TransactionService } from '../transaksi';
 })
 export class TransaksiPage implements OnInit {
   history: any[] = [];
+  isLoading = false;
 
   constructor(private transaksiservice: TransactionService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
+  }
+  // ngOnInit() {
+  //   this.isLoading = true;
+  //   this.transaksiservice.transactionList().subscribe(
+  //     (data) => {
+  //       this.history = data;
+  //       this.cdr.markForCheck();
+  //       this.isLoading = false;
+  //     }
+  //   )
+  // }
+
+  ionViewWillEnter() {
+    this.isLoading = true;
     this.transaksiservice.transactionList().subscribe(
       (data) => {
         this.history = data;
-        this.cdr.markForCheck();
+        this.isLoading = false;
+        this.cdr.detectChanges();
       }
     )
   }
 
-  formatTanggal(d: Date): string {
-    const arrayOfMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    let hourString = d.getHours().toString();
-    let minuteString = d.getMinutes().toString();
-    let secondString = d.getSeconds().toString();
-    if (hourString.length < 2)
-      hourString = "0" + hourString;
-    if (minuteString.length < 2)
-      minuteString = "0" + minuteString;
-    if (secondString.length < 2)
-      secondString = "0" + secondString;
-    return d.getDate() + ' ' + arrayOfMonths[d.getMonth()] + ' ' + d.getFullYear() + " " + hourString + ":" + minuteString + ":" + secondString;
-  }
+  // formatTanggal(d: Date): string {
+  //   const arrayOfMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  //     "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  //   let hourString = d.getHours().toString();
+  //   let minuteString = d.getMinutes().toString();
+  //   let secondString = d.getSeconds().toString();
+  //   if (hourString.length < 2)
+  //     hourString = "0" + hourString;
+  //   if (minuteString.length < 2)
+  //     minuteString = "0" + minuteString;
+  //   if (secondString.length < 2)
+  //     secondString = "0" + secondString;
+  //   return d.getDate() + ' ' + arrayOfMonths[d.getMonth()] + ' ' + d.getFullYear() + " " + hourString + ":" + minuteString + ":" + secondString;
+  // }
 
-  refresh() {
-    this.history = this.transaksiservice.history;
-  }
+  // refresh() {
+  //   this.transaksiservice.transactionList().subscribe(
+  //       this.history = data;
+  //     }
+  //   )
+  // }
 }

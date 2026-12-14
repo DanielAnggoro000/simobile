@@ -73,52 +73,18 @@ export class TransactionService {
         return total;
     }
 
-    // produk terlaris untuk mendapat total qty terjual paling banyak
-    getProdukTerlaris() {
-        let terjual: number[] = [];
-        for (let i = 0; i < this.productService.products.length; i++) {
-            terjual.push(0);
-        }
-
-        for (let indexHistory = 0; indexHistory < this.history.length; indexHistory++) {
-            let items = this.history[indexHistory].items;
-            for (let indexProdukDiTransaksi = 0; indexProdukDiTransaksi < items.length; indexProdukDiTransaksi++) {
-                // terjual[indexProduk] += 
-                terjual[items[indexProdukDiTransaksi].indexProduk] += items[indexProdukDiTransaksi].jumlah;
-            }
-        }
-        let indexTerlaris = -1;
-        let qtyTerbanyak = 0;
-        for (let i = 0; i < terjual.length; i++) {
-            if (terjual[i] > qtyTerbanyak) {
-                qtyTerbanyak = terjual[i];
-                indexTerlaris = i;
-            }
-        }
-
-        // kalau belum ada transaksi sama sekali
-        if (indexTerlaris === -1) {
-            return { nama: '-', jumlah: 0 };
-        }
-        return {
-            nama: this.productService.products[indexTerlaris].name,
-            jumlah: qtyTerbanyak
-        };
-    }
-
     transactionList(): Observable<any> {
         return this.http.get("https://ubaya.fun/hybrid/160424020/uas/transactions.php");
     }
 
     transactionDetail(id: number): Observable<any> {
-        id++;
         return this.http.get("https://ubaya.fun/hybrid/160424020/uas/transaction_details.php?id=" + id)
     }
 
     addTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any) {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
-        body.set('kodeTransaksi', kodeTransaksi);
+        body.set('kode_transaksi', kodeTransaksi);
         body.set('totalPrice', totalPrice.toString());
         body.set('atasNama', atasNama);
 
@@ -135,13 +101,19 @@ export class TransactionService {
         bodyItem.set('id_produk', item.idProduk.toString());
         bodyItem.set('jumlah', item.jumlah.toString());
         bodyItem.set('id_transaksi', idTransaksi.toString());
+        bodyItem.set('harga_satuan', item.sellPrice.toString());
+
+        let subtotal = item.sellPrice * item.jumlah;
+        bodyItem.set('subtotal', subtotal.toString());
+
         const urlEncodedDataItem = bodyItem.toString();
         return this.http.post('https://ubaya.fun/hybrid/160424020/uas/tambah_transactionDetail.php',
             urlEncodedDataItem, { headers });
     }
 
-    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any) {
+    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any): Promise<void> {
         let idTransaksi: number = -1;
+        let result: any;
         this.addTransaksi(kodeTransaksi, totalPrice, atasNama, items).subscribe(
             (response: any) => {
                 if (response.result == 'success') {
@@ -149,7 +121,14 @@ export class TransactionService {
                     for (let item of items) {
                         this.addTransaksiDetail(item, idTransaksi).subscribe();
                     }
+                    this.keranjangService.clearCart();
                 }
-            });            
+                result = response;
+            });
+        return result;
+    }
+
+    getRingkasanHariIni(): Observable<any> {
+        return this.http.get("https://ubaya.fun/hybrid/160424020/uas/ringkasan.php");
     }
 }

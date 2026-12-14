@@ -67,12 +67,12 @@
             </ion-item>
             <ion-item color="secondary">
               <ion-button size="small" [disabled]="product.stock == 0"
-                (click)="tambahKeranjang(getIndex(product)); animasiTombol($event)">
+                (click)="tambahKeranjang(product.id, product.stock, product.sellPrice, product.name); animasiTombol($event)">
                 Tambah ke Keranjang
               </ion-button>
             </ion-item>
             <ion-item color="secondary">
-              Jumlah di keranjang: {{jumlahDiKeranjang(getIndex(product))}}
+              Jumlah di keranjang: {{jumlahDiKeranjang(product.id)}}
             </ion-item>
           </ion-list>
         </ion-col>
@@ -84,9 +84,9 @@
     <ion-list>
       <ion-item *ngFor="let item of getIsi()">
         <ion-label>
-          <h2>{{products[item.indexProduk].name}}</h2>
-          <p>Rp {{products[item.indexProduk].sellPrice}} x {{item.jumlah}}
-            = Rp {{products[item.indexProduk].sellPrice * item.jumlah}}</p>
+          <h2>{{item.nama}}</h2>
+          <p>Rp {{item.sellPrice}} x {{item.jumlah}}
+            = Rp {{item.sellPrice * item.jumlah}}</p>
         </ion-label>
       </ion-item>
     </ion-list>

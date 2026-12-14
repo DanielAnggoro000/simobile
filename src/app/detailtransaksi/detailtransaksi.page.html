@@ -17,6 +17,7 @@
   <ion-list>
     <ion-item>Kode Transaksi: {{transaksi.kode_transaksi}}</ion-item>
     <ion-item>Tanggal & Waktu: {{transaksi.tanggal}}</ion-item>
+    <ion-item>Atas nama: {{transaksi.atasNama}}</ion-item>
     <ion-item *ngFor="let item of transaksi.items">
       <ion-label>
         <h3>{{item.name}}</h3>
