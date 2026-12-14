@@ -43,9 +43,10 @@ export class KeranjangPage implements OnInit {
 
   kosongkan() {
     this.keranjangservice.cancelCart();
+    this.isikeranjang = this.keranjangservice.isikeranjang;
   }
 
-  async konfirmasi() {
+  konfirmasi() {
     // this.transaksiservice.konfirmasiTransaksi();
     //  id: 'PX-' + Date.now(),
     //         tanggal: new Date(),
@@ -53,10 +54,12 @@ export class KeranjangPage implements OnInit {
     //         items: sakinanKeranjang
     this.isLoading = true;
     let kodeTransaksi: string = 'PX-' + Date.now();
-    await this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.isikeranjang);
-    this.atasNama = '';
-    this.isLoading = false;
-    this.router.navigate(['/transaksi']);
+    this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.isikeranjang)
+      .subscribe(() => {
+        this.atasNama = '';
+        this.isLoading = false;
+        this.router.navigate(['/transaksi']);
+      });
   }
 
   getCount(): number {

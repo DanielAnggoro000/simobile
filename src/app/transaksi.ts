@@ -111,7 +111,7 @@ export class TransactionService {
             urlEncodedDataItem, { headers });
     }
 
-    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any): Promise<void> {
+    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any): Observable<any> {
         let idTransaksi: number = -1;
         let result: any;
         this.addTransaksi(kodeTransaksi, totalPrice, atasNama, items).subscribe(
