@@ -65,7 +65,11 @@ const routes: Routes = [
   {
     path: 'detailtransaksi',
     loadChildren: () => import('./detailtransaksi/detailtransaksi.module').then( m => m.DetailtransaksiPageModule)
+  },  {
+    path: 'location',
+    loadChildren: () => import('./location/location.module').then( m => m.LocationPageModule)
   },
+
 ];
 
 @NgModule({
