@@ -24,6 +24,7 @@ export class KeranjangPage implements OnInit {
   }
 
   ionViewWillEnter() {
+    this.isLoading = false;
     this.isikeranjang = this.keranjangservice.isikeranjang;
     this.cdr.detectChanges();
   }
@@ -55,7 +56,6 @@ export class KeranjangPage implements OnInit {
     this.isLoading = true;
     let kodeTransaksi: string = 'PX-' + Date.now();
     this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.isikeranjang);
-    this.isLoading = false;
   }
 
   getCount(): number {

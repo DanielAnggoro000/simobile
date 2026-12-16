@@ -106,5 +106,8 @@
         Kosongkan
       </ion-button>
     </ion-item>
+    <ion-item *ngIf="isLoadingKeranjang">
+      Sedang menghubungi Web API, mohon ditunggu.
+    </ion-item>
   </ion-content>
 </ion-content>

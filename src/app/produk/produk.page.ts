@@ -26,6 +26,7 @@ export class ProdukPage implements OnInit {
   timerSubscription: Subscription | undefined;
 
   atasNama: string = '';
+  isLoadingKeranjang = false;
 
   constructor(private productservice: Product, private keranjangservice: Keranjang,
     private transaksiservice: TransactionService, private animationCtrl: AnimationController,
@@ -38,6 +39,7 @@ export class ProdukPage implements OnInit {
   ionViewWillEnter() {
     this.loadProducts();
     this.startTimer();
+    this.isLoadingKeranjang = false;
     this.cdr.markForCheck();
     this.cdr.detectChanges();
   }
@@ -182,10 +184,9 @@ export class ProdukPage implements OnInit {
   }
 
   konfirmasi() {
-    this.isLoading = true;
+    this.isLoadingKeranjang = true;
     let kodeTransaksi: string = 'PX-' + Date.now();
     this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.keranjangservice.isikeranjang);
-    this.isLoading = false;
   }
 
   getCount(): number {

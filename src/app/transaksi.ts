@@ -3,6 +3,7 @@ import { Product } from './product';
 import { Keranjang } from './keranjang';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Router } from '@angular/router';
 
 @Injectable({
     providedIn: 'root'
@@ -14,7 +15,8 @@ export class TransactionService {
 
     constructor(
         private productService: Product,
-        private keranjangService: Keranjang
+        private keranjangService: Keranjang,
+        private router: Router
     ) { }
 
     // konfirmasiTransaksi() {
@@ -132,8 +134,7 @@ export class TransactionService {
                 } else {
                     alert(response.message);
                 }
-                result = response;
-                
+                this.router.navigate(['/transaksi']);
             });
     }
 
