@@ -32,3 +32,11 @@ Fitur-fitur:
 - Sistem keranjang yang dapat diinsert-kan produk dari daftar produk, lalu keranjang tersebut bisa dikonfirmasi untuk masuk ke riwayat transaksi
 - Riwayat transaksi yang telah dilakukan
 - Dark Mode yang ditoggle
+- Menampilkan cabang-cabang toko pada halaman locations
+- Dapat diinstall melalui PWA pada pwa160424020.ubaya.fun
+
+Untuk menjalankan backend API:
+1. Buka folder API yang ada di repository ini
+2. Import file sql yang ada di dalam folder tersebut
+3. File-file selain sql diletakkan di sebuah folder yang bisa diakses melalui port localhost (contohnya htdocs jika menggunakan xampp)
+4. Pada file setup.php, ubah kredensial database sesuai milik anda
