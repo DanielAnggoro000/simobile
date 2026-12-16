@@ -111,7 +111,7 @@ export class TransactionService {
             urlEncodedDataItem, { headers });
     }
 
-    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any): Observable<any> {
+    submitTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any) {
         let idTransaksi: number = -1;
         let result: any;
         this.addTransaksi(kodeTransaksi, totalPrice, atasNama, items).subscribe(
@@ -119,13 +119,21 @@ export class TransactionService {
                 if (response.result == 'success') {
                     idTransaksi = response['id'];
                     for (let item of items) {
-                        this.addTransaksiDetail(item, idTransaksi).subscribe();
+                        this.addTransaksiDetail(item, idTransaksi).subscribe((response: any) => {
+                            if(response.errorInsert)
+                                alert(response.errorInsert);
+                            if(response.errorUpdate)
+                                alert(response.errorUpdate);
+                        });
                     }
                     this.keranjangService.clearCart();
+                    alert("Transaksi berhasil.");
+                } else {
+                    alert(response.message);
                 }
                 result = response;
+                
             });
-        return result;
     }
 
     getRingkasanHariIni(): Observable<any> {

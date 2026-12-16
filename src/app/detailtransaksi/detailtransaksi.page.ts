@@ -12,6 +12,8 @@ import { Product } from '../product';
 export class DetailtransaksiPage implements OnInit {
   index = 0
   transaksi: any
+  error: string = '';
+  errorDetail: string = '';
   // items: any[] = []
 
   constructor(private route: ActivatedRoute, private transaksiservice: TransactionService, private productservice: Product,
@@ -25,23 +27,30 @@ export class DetailtransaksiPage implements OnInit {
     });
     this.transaksiservice.transactionDetail(this.index).subscribe(
       (data) => {
-        this.transaksi = data[0];
+        if (data.result == 'success') {
+          this.transaksi = data[0];
+          if (data.messageDetail) {
+            this.errorDetail = data.messageDetail;
+          }
+        } else {
+          this.error = data.message;
+        }
         this.cdr.markForCheck();
       });
   }
 
-  formatTanggal(d: Date): string {
-    const arrayOfMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    let hourString = d.getHours().toString();
-    let minuteString = d.getMinutes().toString();
-    let secondString = d.getSeconds().toString();
-    if (hourString.length < 2)
-      hourString = "0" + hourString;
-    if (minuteString.length < 2)
-      minuteString = "0" + minuteString;
-    if (secondString.length < 2)
-      secondString = "0" + secondString;
-    return d.getDate() + ' ' + arrayOfMonths[d.getMonth()] + ' ' + d.getFullYear() + " " + hourString + ":" + minuteString + ":" + secondString;
-  }
+  // formatTanggal(d: Date): string {
+  //   const arrayOfMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  //     "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  //   let hourString = d.getHours().toString();
+  //   let minuteString = d.getMinutes().toString();
+  //   let secondString = d.getSeconds().toString();
+  //   if (hourString.length < 2)
+  //     hourString = "0" + hourString;
+  //   if (minuteString.length < 2)
+  //     minuteString = "0" + minuteString;
+  //   if (secondString.length < 2)
+  //     secondString = "0" + secondString;
+  //   return d.getDate() + ' ' + arrayOfMonths[d.getMonth()] + ' ' + d.getFullYear() + " " + hourString + ":" + minuteString + ":" + secondString;
+  // }
 }

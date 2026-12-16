@@ -18,6 +18,10 @@ export class DashboardPage implements OnInit {
   qtyTerlaris: number = 0;
   isLoading = false;
 
+  errorTerlaris: string = '';
+  errorTransaksi: string = '';
+  errorProduk: string = '';
+
   constructor(private productservice: Product, private transaksiservice: TransactionService,
     private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
 
@@ -52,6 +56,9 @@ export class DashboardPage implements OnInit {
         this.jumlahTransaksiHariIni = data.jumlahTransaksi
         this.totalTransaksiHariIni = data.totalTransaksi
         this.isLoading = false;
+        this.errorTerlaris = data.errorTerlaris;
+        this.errorProduk = data.errorProduk;
+        this.errorTransaksi = data.errorTransaksi;
         this.cdr.detectChanges();
       }
     );

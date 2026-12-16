@@ -54,12 +54,8 @@ export class KeranjangPage implements OnInit {
     //         items: sakinanKeranjang
     this.isLoading = true;
     let kodeTransaksi: string = 'PX-' + Date.now();
-    this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.isikeranjang)
-      .subscribe(() => {
-        this.atasNama = '';
-        this.isLoading = false;
-        this.router.navigate(['/transaksi']);
-      });
+    this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.isikeranjang);
+    this.isLoading = false;
   }
 
   getCount(): number {

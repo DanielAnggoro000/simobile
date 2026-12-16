@@ -10,6 +10,7 @@ import { TransactionService } from '../transaksi';
 export class TransaksiPage implements OnInit {
   history: any[] = [];
   isLoading = false;
+  error: string = '';
 
   constructor(private transaksiservice: TransactionService, private cdr: ChangeDetectorRef) { }
 
@@ -30,9 +31,13 @@ export class TransaksiPage implements OnInit {
     this.isLoading = true;
     this.transaksiservice.transactionList().subscribe(
       (data) => {
-        this.history = data;
-        this.isLoading = false;
-        this.cdr.detectChanges();
+        if (data.result == 'success') {
+          this.history = data['transactions'];
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        } else {
+          this.error = data.message;
+        }
       }
     )
   }
@@ -54,6 +59,7 @@ export class TransaksiPage implements OnInit {
 
   // refresh() {
   //   this.transaksiservice.transactionList().subscribe(
+  //     (data) => {
   //       this.history = data;
   //     }
   //   )
