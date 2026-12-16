@@ -86,3 +86,6 @@ Untuk menjalankan backend API:
 3. File-file selain sql diletakkan di sebuah folder yang bisa diakses melalui port localhost (contohnya htdocs jika menggunakan xampp)
 4. Pada file setup.php, ubah kredensial database sesuai milik anda
 5. Sesuaikan url-url pada method di product.ts dan transaksi.ts dengan url webservice anda
+
+Untuk mengakses PWA ada di URL:
+pwa160424201.ubaya.fun
