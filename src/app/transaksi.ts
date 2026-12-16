@@ -8,6 +8,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
     providedIn: 'root'
 })
 export class TransactionService {
+    urlApi: string = 'https://ubaya.fun/hybrid/160424020/uas/';
     history: any[] = [];
     private readonly http = inject(HttpClient);
 
@@ -16,69 +17,69 @@ export class TransactionService {
         private keranjangService: Keranjang
     ) { }
 
-    konfirmasiTransaksi() {
-        let isiKeranjang = this.keranjangService.isikeranjang;
-        let totalBayar = this.keranjangService.getTotalPrice();
+    // konfirmasiTransaksi() {
+    //     let isiKeranjang = this.keranjangService.isikeranjang;
+    //     let totalBayar = this.keranjangService.getTotalPrice();
 
-        // ngurangin stock
-        // for (let i = 0; i < isiKeranjang.length; i++) {
-        //     let item = isiKeranjang[i];
-        //     this.productService.updateStock(-item.jumlah, item.indexProduk);
-        // }
-        let sakinanKeranjang = [];
-        for (let i = 0; i < isiKeranjang.length; i++) {
-            sakinanKeranjang.push({
-                indexProduk: isiKeranjang[i].indexProduk,
-                jumlah: isiKeranjang[i].jumlah
-            });
-        }
-        // 3. Simpan ke riwayat transaksi pakai hasil salinan manual
-        this.history.push({
-            id: 'PX-' + Date.now(),
-            tanggal: new Date(),
-            totalPrice: totalBayar,
-            items: sakinanKeranjang
-        });
+    //     // ngurangin stock
+    //     // for (let i = 0; i < isiKeranjang.length; i++) {
+    //     //     let item = isiKeranjang[i];
+    //     //     this.productService.updateStock(-item.jumlah, item.indexProduk);
+    //     // }
+    //     let sakinanKeranjang = [];
+    //     for (let i = 0; i < isiKeranjang.length; i++) {
+    //         sakinanKeranjang.push({
+    //             indexProduk: isiKeranjang[i].indexProduk,
+    //             jumlah: isiKeranjang[i].jumlah
+    //         });
+    //     }
+    //     // 3. Simpan ke riwayat transaksi pakai hasil salinan manual
+    //     this.history.push({
+    //         id: 'PX-' + Date.now(),
+    //         tanggal: new Date(),
+    //         totalPrice: totalBayar,
+    //         items: sakinanKeranjang
+    //     });
 
-        // 4. Kosongkan keranjang
-        this.keranjangService.clearCart();
-    }
-    getDetailTransaksi(index: number) {
-        return this.history[index];
-    }
+    //     // 4. Kosongkan keranjang
+    //     this.keranjangService.clearCart();
+    // }
+    // getDetailTransaksi(index: number) {
+    //     return this.history[index];
+    // }
 
     // ===== dashboard =====
-    getTransaksiHariIni() {
-        let hariIni = new Date().toDateString();
-        let hasil = [];
-        for (let i = 0; i < this.history.length; i++) {
-            if (new Date(this.history[i].tanggal).toDateString() === hariIni) {
-                hasil.push(this.history[i]);
-            }
-        }
-        return hasil;
-    }
+    // getTransaksiHariIni() {
+    //     let hariIni = new Date().toDateString();
+    //     let hasil = [];
+    //     for (let i = 0; i < this.history.length; i++) {
+    //         if (new Date(this.history[i].tanggal).toDateString() === hariIni) {
+    //             hasil.push(this.history[i]);
+    //         }
+    //     }
+    //     return hasil;
+    // }
     // banyaknya transaksi hari ini
-    getJumlahTransaksiHariIni() {
-        return this.getTransaksiHariIni().length;
-    }
+    // getJumlahTransaksiHariIni() {
+    //     return this.getTransaksiHariIni().length;
+    // }
 
     // total uang (Rp) dari transaksi hari ini
-    getTotalTransaksiHariIni() {
-        let transaksi = this.getTransaksiHariIni();
-        let total = 0;
-        for (let i = 0; i < transaksi.length; i++) {
-            total += transaksi[i].totalPrice;
-        }
-        return total;
-    }
+    // getTotalTransaksiHariIni() {
+    //     let transaksi = this.getTransaksiHariIni();
+    //     let total = 0;
+    //     for (let i = 0; i < transaksi.length; i++) {
+    //         total += transaksi[i].totalPrice;
+    //     }
+    //     return total;
+    // }
 
     transactionList(): Observable<any> {
-        return this.http.get("https://ubaya.fun/hybrid/160424020/uas/transactions.php");
+        return this.http.get(this.urlApi + "transactions.php");
     }
 
     transactionDetail(id: number): Observable<any> {
-        return this.http.get("https://ubaya.fun/hybrid/160424020/uas/transaction_details.php?id=" + id)
+        return this.http.get(this.urlApi + "transaction_details.php?id=" + id)
     }
 
     addTransaksi(kodeTransaksi: string, totalPrice: number, atasNama: string, items: any) {
@@ -89,7 +90,7 @@ export class TransactionService {
         body.set('atasNama', atasNama);
 
         const urlEncodedData = body.toString();
-        return this.http.post('https://ubaya.fun/hybrid/160424020/uas/tambah_transaction.php',
+        return this.http.post(this.urlApi + "tambah_transaction.php",
             urlEncodedData, { headers });
     }
 
@@ -107,7 +108,7 @@ export class TransactionService {
         bodyItem.set('subtotal', subtotal.toString());
 
         const urlEncodedDataItem = bodyItem.toString();
-        return this.http.post('https://ubaya.fun/hybrid/160424020/uas/tambah_transactionDetail.php',
+        return this.http.post(this.urlApi + "tambah_transactionDetail.php",
             urlEncodedDataItem, { headers });
     }
 
@@ -137,6 +138,6 @@ export class TransactionService {
     }
 
     getRingkasanHariIni(): Observable<any> {
-        return this.http.get("https://ubaya.fun/hybrid/160424020/uas/ringkasan.php");
+        return this.http.get(this.urlApi + "ringkasan.php");
     }
 }

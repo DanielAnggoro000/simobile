@@ -25,6 +25,8 @@ export class ProdukPage implements OnInit {
   errorMessage = '';
   timerSubscription: Subscription | undefined;
 
+  atasNama: string = '';
+
   constructor(private productservice: Product, private keranjangservice: Keranjang,
     private transaksiservice: TransactionService, private animationCtrl: AnimationController,
     private router: Router, private cdr: ChangeDetectorRef, private dex: DexieService) {
@@ -180,8 +182,10 @@ export class ProdukPage implements OnInit {
   }
 
   konfirmasi() {
-    this.transaksiservice.konfirmasiTransaksi();
-    this.router.navigate(['/transaksi']);
+    this.isLoading = true;
+    let kodeTransaksi: string = 'PX-' + Date.now();
+    this.transaksiservice.submitTransaksi(kodeTransaksi, this.getTotal(), this.atasNama, this.keranjangservice.isikeranjang);
+    this.isLoading = false;
   }
 
   getCount(): number {

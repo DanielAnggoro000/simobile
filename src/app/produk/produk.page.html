@@ -96,6 +96,9 @@
     </ion-item>
 
     <ion-item>
+      <ion-input type="text" label="Atas nama" labelPlacement="stacked" [(ngModel)]="atasNama"></ion-input>
+    </ion-item>
+    <ion-item>
       <ion-button [disabled]="getIsi().length == 0" (click)="konfirmasi()">
         Konfirmasi Transaksi
       </ion-button>
