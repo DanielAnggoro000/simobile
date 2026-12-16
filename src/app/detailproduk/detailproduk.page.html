@@ -5,6 +5,10 @@
     </ion-buttons>
     <ion-title>{{product.name}}</ion-title>
 
+    <ion-item *ngIf="isloading">
+      <ion-spinner slot="start"></ion-spinner>
+      <ion-label>Memuat produk...</ion-label>
+    </ion-item>
     <ion-buttons slot="end">
       <ion-button fill="solid" color="secondary" [routerLink]="['/editproduk', product.id]">
         <ion-icon name="pencil-outline"></ion-icon>

@@ -12,6 +12,7 @@ import { Keranjang } from '../keranjang';
 export class DetailprodukPage implements OnInit {
   index = 0
   product: any
+  isloading=false;
 
   constructor(private route: ActivatedRoute, private productservice: Product,
     private keranjangservice: Keranjang, private cdr: ChangeDetectorRef,private router:Router) { }
@@ -23,9 +24,11 @@ export class DetailprodukPage implements OnInit {
   loadProduct() {
     this.route.params.subscribe(params => {
       this.index = params['index'];
+      this.isloading=true;
       this.productservice.productDetail(params['index']).subscribe(
         (data) => {
           this.product = data
+          this.isloading=false;
           this.cdr.markForCheck();
         }
       )

@@ -11,7 +11,9 @@ export class Product {
 
     tambahProduk(p_name: string, p_category: string, p_buyPrice: number, p_sellPrice: number, p_stock: number, p_imgurl: string) {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        // — Mengatur format pengiriman data agar terbaca sebagai form standar oleh $_POST di PHP.
         const body= new URLSearchParams();
+        //Membuat objek URLSearchParams dan mengisi pasangan key-value 
         body.set('name', p_name);
         body.set('category', p_category);
         body.set('buyPrice', p_buyPrice.toString());
@@ -19,6 +21,7 @@ export class Product {
         body.set('stock', p_stock.toString());
         body.set('imgUrl', p_imgurl);
         const urlEncodedData = body.toString();
+        // Mengubah objek parameter menjadi string query
         return this.http.post(this.urlApi + 'tambah_product.php',
             urlEncodedData,{ headers });
     }

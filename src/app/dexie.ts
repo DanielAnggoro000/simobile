@@ -6,9 +6,10 @@ export class DexieService extends Dexie {
   myStore: Table<MyItem, number>;
   constructor() {
     super('SIMobileDatabase');
-    this.version(1).stores({
-      myStore: 'id, name',
-    });
+    //Membuat = database lokal bernama SIMobileDatabase.
+    this.version(1).stores({ myStore: 'id, name', });
+    //Mendefinisikan skema versi 1 dengan tabel myStore,
+    //  menjadikan id sebagai primary key dan name sebagai kolom yang di-index
     this.myStore = this.table('myStore');
   }
 
