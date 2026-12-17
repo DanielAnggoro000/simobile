@@ -32,7 +32,7 @@ if ($stmt->execute()) {
 }
 
 $stmt = $conn->prepare(
-  "UPDATE products SET stock-=? WHERE id=?"
+  "UPDATE products SET stock=stock-? WHERE id=?"
 );
 $stmt->bind_param("ii", $jumlah, $id_produk);
 if ($stmt->execute()) {
